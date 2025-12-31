@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饅頭狂粉🐻‍❄️友情大考驗 30題強化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f0f9ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .quiz-card { transition: transform 0.3s ease; }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:hover { transform: translateY(-2px); }
+        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+    <div id="app" class="max-w-2xl mx-auto">
+        <!-- 標題畫面 -->
+        <div id="start-screen" class="text-center bg-white p-8 rounded-3xl shadow-xl border-4 border-blue-100">
+            <div class="text-6xl mb-4">🐻‍❄️</div>
+            <h1 class="text-4xl font-bold text-blue-600 mb-4">饅頭狂粉<br>友情大考驗 (30題)</h1>
+            <p class="text-gray-600 mb-8 font-medium italic">"Michael x Jenny x Lanny"<br>從 2022 到 2025，測試你們的革命情感！✨</p>
+            <button onclick="startQuiz()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full text-xl shadow-lg transition-all active:scale-95">
+                開始 30 題挑戰
+            </button>
+        </div>
+
+        <!-- 測驗內容 -->
+        <div id="quiz-container" class="hidden">
+            <div class="mb-4 flex justify-between items-center px-2">
+                <span id="progress-text" class="text-blue-700 font-bold">題目 1 / 30</span>
+                <span id="score-text" class="text-green-600 font-bold">得分: 0</span>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-xl quiz-card relative overflow-hidden">
+                <div id="loading-overlay" class="hidden absolute inset-0 bg-white bg-opacity-90 flex flex-col items-center justify-center z-10">
+                    <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
+                    <p class="text-blue-600 font-bold">Gemini 正在挖掘回憶...</p>
+                </div>
+
+                <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-relaxed">題目載入中...</h2>
+                <div id="options-container" class="space-y-4">
+                    <!-- 選項 -->
+                </div>
+
+                <div id="ai-bonus-container" class="mt-8 border-t pt-4">
+                    <button onclick="generateAIQuestion()" class="w-full bg-indigo-50 text-indigo-600 py-2 rounded-xl text-sm font-bold border-2 border-dashed border-indigo-200 hover:bg-indigo-100 transition-colors">
+                        不夠過癮？召喚 AI 加開隱藏題 ✨
+                    </button>
+                </div>
+
+                <div id="feedback" class="hidden mt-6 p-4 rounded-xl border-2">
+                    <p id="feedback-msg" class="font-bold mb-1"></p>
+                    <p id="rationale-text" class="text-sm text-gray-600 italic"></p>
+                    <button id="next-btn" onclick="nextQuestion()" class="mt-4 w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black transition-colors active:scale-95">
+                        下一題
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果畫面 -->
+        <div id="result-screen" class="hidden text-center bg-white p-8 rounded-3xl shadow-xl border-4 border-blue-200">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">挑戰結束！</h2>
+            <div class="text-6xl font-bold text-blue-500 mb-2" id="final-score">0</div>
+            <p id="rank-text" class="text-xl text-gray-700 mb-6 font-bold"></p>
+            
+            <div class="bg-blue-50 p-6 rounded-2xl mb-8 text-left relative">
+                <h3 class="text-blue-800 font-bold mb-2 flex items-center">
+                    AI 友情鑑定報告 ✨
+                    <button onclick="speakAIResponse()" id="tts-btn" class="ml-2 p-1 bg-blue-500 text-white rounded-full hover:bg-blue-600 disabled:opacity-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                    </button>
+                </h3>
+                <div id="ai-loading" class="mt-2 h-1 bg-blue-200 overflow-hidden rounded">
+                    <div class="bg-blue-500 h-full w-1/3 animate-pulse"></div>
+                </div>
+                <p id="ai-summary" class="text-gray-600 leading-relaxed text-sm italic">正在產出毒舌又暖心的總結...</p>
+            </div>
+
+            <button onclick="location.reload()" class="bg-blue-500 text-white py-4 px-12 rounded-full font-bold shadow-lg hover:bg-blue-600 active:scale-95 transition-all">
+                重新挑戰
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; 
+        let currentAISummary = "";
+        const members = ["Michael", "Jenny", "Lanny"];
+
+        const quizData = {
+            "questions": [
+                { "question": "是誰在 2022 年 6 月發起要去竹東找爸媽的？", "options": members, "correct": 0, "rationale": "Michael 說爸媽要回竹東，問大家有沒有空。" },
+                { "question": "誰看到要去竹東，第一反應是「我要做麵包！！！」？", "options": members, "correct": 1, "rationale": "Jenny 非常興奮地提到做麵包。" },
+                { "question": "2025 年 9 月，是誰問 Jenny「人資主要工作」在做什麼？", "options": members, "correct": 0, "rationale": "Michael 詢問 Jenny 之前的工作內容，想看人資分析機會。" },
+                { "question": "Michael 曾在群組稱呼 Jenny 為？", "options": ["9姊", "9mom", "9妹"], "correct": 1, "rationale": "Michael 在 2025/9/20 的對話中直接叫 Jenny 為 9mom。" },
+                { "question": "討論到川普對 H1b 的影響，誰回覆了「超腦殘」？", "options": members, "correct": 0, "rationale": "Michael 對於簽證政策感到非常無奈。" },
+                { "question": "是誰在群組中提到「甜點時間...」？", "options": members, "correct": 2, "rationale": "聖榆 (Lanny) 在 2022 年回應了麵包的話題。" },
+                { "question": "誰抱怨過「超衰 還在那邊要個人作業」？", "options": members, "correct": 0, "rationale": "Michael 對於某些只陪玩幾天卻要作業的人感到無言。" },
+                { "question": "Jenny 曾吐槽誰「你沒發謝謝」，暗示對方沒發合照限動？", "options": members, "correct": 1, "rationale": "這是 Jenny 對 Michael 的幽默吐槽。" },
+                { "question": "Michael 提到的「人資分析」英文原文是？", "options": ["HR Analytics", "HR Management", "HR Psychology"], "correct": 0, "rationale": "Michael 確切提到的術語是 HR Analytics。" },
+                { "question": "是誰在 2022/6/12 把大家拉進這個群組的？", "options": members, "correct": 0, "rationale": "群組歷史顯示是由 Michael 邀請聖榆和 Jenny。" },
+                { "question": "當 Jenny 說要做麵包時，她標記了誰？", "options": members, "correct": 2, "rationale": "Jenny 標記了聖榆 (Lanny) 並問「你可以嗎～」。" },
+                { "question": "Michael 在 2022 年提到爸媽回竹東是「下禮拜」，具體是哪一天討論的？", "options": ["6月12日", "6月15日", "6月20日"], "correct": 0, "rationale": "對話發生在 2022/6/12 凌晨。" },
+                { "question": "誰在對話中用了「哈哈哈哈哈靠」來回應 Michael 的及時邀約？", "options": members, "correct": 1, "rationale": "Jenny 被 Michael 的「及時性」逗笑了。" },
+                { "question": "誰說「目前應該沒有要幹嘛」，表示竹東行 OK？", "options": members, "correct": 1, "rationale": "Jenny 第一時間確認了自己的行程。" },
+                { "question": "Michael 說「先小提一下 以免忘記」，指的是什麼事？", "options": ["做作業", "去竹東", "找工作"], "correct": 1, "rationale": "Michael 指的是預約下週竹東的行程。" },
+                { "question": "Jenny 問「六回？整天？」，是在確認什麼？", "options": ["上班時間", "竹東行程", "做麵包時間"], "correct": 1, "rationale": "這是針對 Michael 邀約的細節詢問。" },
+                { "question": "Michael 提到川普政策會讓工作變怎樣？", "options": ["更容易找", "更難找", "薪水更高"], "correct": 1, "rationale": "Michael 認為之後會更難找工作。" },
+                { "question": "是誰回覆「發瘋了簡直」來評論某人的限時動態行為？", "options": members, "correct": 0, "rationale": "Michael 在討論限動和拍照時的發言。" },
+                { "question": "Jenny 曾開玩笑說 Michael 手機裡有什麼卻不發？", "options": ["薪資條", "合照", "麵包食譜"], "correct": 1, "rationale": "Jenny 說「你們沒合照」，其實是在虧 Michael 沒發。" },
+                { "question": "誰在 2025 年 9 月 18 日凌晨 4 點還在回訊息？", "options": members, "correct": 1, "rationale": "Jenny 在 04:41AM 回覆了訊息。" },
+                { "question": "Michael 的學業抱怨中，提到那些人「只陪他們玩幾天」？", "options": ["教授", "某些同學", "他的爸媽"], "correct": 1, "rationale": "指的是那些要他幫忙個人作業的「玩伴」。" },
+                { "question": "Michael 覺得幫那些人做個人作業的心情是？", "options": ["無言", "開心", "榮幸"], "correct": 0, "rationale": "Michael 直接打出「無言」兩個字。" },
+                { "question": "Jenny 在 2025 年提到的 H1b 簽證影響，是在哪一天聊到的？", "options": ["9月12日", "9月20日", "10月1日"], "correct": 1, "rationale": "對話紀錄標示為 Sat, 09/20/2025。" },
+                { "question": "誰在群組中使用了「[Sticker]」貼圖來回應簽證話題？", "options": members, "correct": 0, "rationale": "紀錄顯示 Michael 傳送了一個貼圖。" },
+                { "question": "Michael 標記 Jenny 問人資工作時，是在哪一個時段？", "options": ["早上", "下午", "半夜"], "correct": 1, "rationale": "對話發生在 01:31PM，是下午。" },
+                { "question": "Jenny 的 LINE 名字顯示為？", "options": ["Jenny Lu", "盧曉儀Jenny", "饅頭Jenny"], "correct": 1, "rationale": "紀錄中顯示為「盧曉儀Jenny」。" },
+                { "question": "Lanny 的 LINE 名字後面帶著什麼符號？", "options": ["😊💕", "🔥✨", "🐻‍❄️"], "correct": 0, "rationale": "聖榆 (Lanny) 的名稱是「聖榆☺️💕」。" },
+                { "question": "誰對於「甜點時間」有共鳴？", "options": ["只有 Michael", "只有 Jenny", "聖榆和大家"], "correct": 2, "rationale": "聖榆 (Lanny) 主動提到了甜點時間。" },
+                { "question": "Michael 說「有啦他們有發 但你們無法看到而已」，是指什麼？", "options": ["薪水單", "作業解答", "限時動態"], "correct": 2, "rationale": "討論的是朋友圈限時動態的權限。" },
+                { "question": "這個群組最強調的「饅頭」元素，在對話中體現在哪？", "options": ["買饅頭", "做麵包", "吃饅頭"], "correct": 1, "rationale": "雖然叫饅頭粉，但 Jenny 當時最激動的是要做麵包！" }
+            ]
+        };
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        async function fetchGemini(prompt, systemInstruction = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const body = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const resp = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+                    const data = await resp.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+            throw new Error("Gemini API Error");
+        }
+
+        async function generateAIQuestion() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.remove('hidden');
+            
+            try {
+                const prompt = "基於對話紀錄生成一個關於 Michael, Jenny, Lanny 的深度選擇題。選項固定為 0: Michael, 1: Jenny, 2: Lanny。回傳 JSON：question, correct, rationale。";
+                const responseText = await fetchGemini(prompt, "你是一個幽默的群組回憶專家。");
+                const jsonMatch = responseText.match(/\{.*\}/s);
+                if (jsonMatch) {
+                    const res = JSON.parse(jsonMatch[0]);
+                    const newQ = { question: res.question, options: members, correct: res.correct, rationale: res.rationale };
+                    quizData.questions.splice(currentQuestion + 1, 0, newQ);
+                    alert("✨ 已加開一題新的 AI 隱藏題！");
+                }
+            } catch (e) {
+                console.error(e);
+            } finally { overlay.classList.add('hidden'); }
+        }
+
+        async function generateAISummary() {
+            try {
+                const prompt = `測驗結束。得分：${score} / ${quizData.questions.length}。請寫一段幽默感人的總結，提到「竹東」、「麵包」與「9mom」。`;
+                const summary = await fetchGemini(prompt, "你是一個資深的饅頭群組管家。");
+                currentAISummary = summary;
+                document.getElementById('ai-summary').innerText = summary;
+                document.getElementById('ai-loading').classList.add('hidden');
+            } catch (e) {
+                document.getElementById('ai-summary').innerText = "你們的友情連 AI 都無法定義！";
+                document.getElementById('ai-loading').classList.add('hidden');
+            }
+        }
+
+        async function speakAIResponse() {
+            if (!currentAISummary) return;
+            const btn = document.getElementById('tts-btn');
+            btn.disabled = true;
+            try {
+                const text = `用開朗語氣讀出：${currentAISummary}`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const body = {
+                    contents: [{ parts: [{ text: text }] }],
+                    generationConfig: { 
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+                const resp = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+                const result = await resp.json();
+                const pcmData = result.candidates[0].content.parts[0].inlineData.data;
+                playAudioFromBase64(pcmData);
+            } catch (e) { console.error(e); } finally { btn.disabled = false; }
+        }
+
+        function playAudioFromBase64(base64Data) {
+            const binaryString = window.atob(base64Data);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+            const wavHeader = createWavHeader(len, 24000);
+            const blob = new Blob([wavHeader, bytes], { type: 'audio/wav' });
+            new Audio(URL.createObjectURL(blob)).play();
+        }
+
+        function createWavHeader(dataLength, sampleRate) {
+            const header = new ArrayBuffer(44);
+            const view = new DataView(header);
+            view.setUint32(0, 0x46464952, true); view.setUint32(4, 36 + dataLength, true);
+            view.setUint32(8, 0x45564157, true); view.setUint32(12, 0x20746d66, true);
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            view.setUint32(36, 0x61746164, true); view.setUint32(40, dataLength, true);
+            return header;
+        }
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizData.questions[currentQuestion];
+            document.getElementById('progress-text').innerText = `題目 ${currentQuestion + 1} / ${quizData.questions.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:border-blue-300 hover:bg-blue-50 font-medium text-gray-700 shadow-sm transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                container.appendChild(btn);
+            });
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function checkAnswer(selected) {
+            const q = quizData.questions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const options = document.querySelectorAll('.option-btn');
+            options.forEach(b => b.disabled = true);
+            if (selected === q.correct) {
+                score++;
+                document.getElementById('feedback-msg').innerText = "正確！✨";
+                feedback.className = "mt-6 p-4 rounded-xl border-2 border-green-200 bg-green-50";
+                options[selected].classList.add('border-green-500', 'bg-green-100');
+            } else {
+                document.getElementById('feedback-msg').innerText = "答錯了～😭";
+                feedback.className = "mt-6 p-4 rounded-xl border-2 border-red-200 bg-red-50";
+                options[selected].classList.add('border-red-500', 'bg-red-100');
+                options[q.correct].classList.add('border-green-500', 'bg-green-50');
+            }
+            document.getElementById('rationale-text').innerText = q.rationale;
+            document.getElementById('score-text').innerText = `得分: ${score}`;
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.questions.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score} / ${quizData.questions.length}`;
+            document.getElementById('rank-text').innerText = score > 25 ? "你是饅頭核心人物！👑" : "你是忠實饅頭粉！🍞";
+            generateAISummary();
+        }
+    </script>
+</body>
+</html>
